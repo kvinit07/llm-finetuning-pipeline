@@ -316,6 +316,15 @@ client.chat.completions.create(model="clinical-lora", messages=[...])
 - [`deploy/vllm/docker-compose.yml`](deploy/vllm/docker-compose.yml): high-throughput multi-LoRA serving with vLLM.
   vLLM serves LoRA adapters directly. Merge DoRA/IA3 adapters first and serve them as plain models.
 
+**Screenshots**
+
+| Leaderboard (`reports/leaderboard.md`) | Demo UI served by `llmft serve` |
+|---|---|
+| ![Leaderboard](docs/screenshots/leaderboard.png) | ![Serving UI](docs/screenshots/serving-ui.png) |
+
+The `tiny-*` rows use randomly initialised weights, so their 0% scores and the UI's invalid JSON are expected: they
+prove the pipeline mechanics only. The hosted-model reference rows are real results (gpt-5.6-luna, n=299).
+
 ## What is verified
 
 Everything below was run in this repository on an Apple M5 Pro (macOS, PyTorch 2.15, transformers 5.24, PEFT 0.22,
