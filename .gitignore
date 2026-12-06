@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Pipeline artifacts (reproducible from configs). Anchored to the repo root so that source packages such as
+# src/llmft/models/ are never matched.
+/data/processed/
+/data/raw/*
+!/data/raw/.gitkeep
+/models/
+/runs/
+/reports/*
+!/reports/.gitkeep
+
+# Secrets / local env (API keys live only here or in the shell, never in configs)
+.env
+*.token
+/.llmft_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

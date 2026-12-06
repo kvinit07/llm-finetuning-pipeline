@@ -1,0 +1,9 @@
+# Qwen2.5 0.5B Instruct + LoRA. The fastest real model: minutes on a laptop (MPS) or a free Colab T4.
+base: base.yaml
+method: lora
+model:
+  name_or_path: qwen2.5-0.5b-instruct
+training:
+  per_device_batch_size: 8
+  gradient_accumulation_steps: 2
+  learning_rate: 3.0e-4

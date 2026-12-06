@@ -1,0 +1,13 @@
+# PEFT method ablation on one model: LoRA vs QLoRA vs DoRA vs IA3 (fits Apple Silicon or an 8-16 GB GPU).
+name: methods
+base_config: configs/train/base.yaml
+models: [qwen2.5-1.5b-instruct]
+methods: [lora, qlora, dora, ia3]
+overrides:
+  training.per_device_batch_size: 8
+  training.gradient_accumulation_steps: 2
+method_overrides:
+  ia3:
+    training.learning_rate: 3.0e-3
+    training.num_epochs: 3
+leaderboard: reports/methods-ablation.md

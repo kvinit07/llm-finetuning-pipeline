@@ -1,0 +1,43 @@
+# Dataset recipe for the built-in demo task: clinical note -> structured JSON.
+# Build with:  llmft data build --config configs/data/clinical_notes.yaml
+name: clinical-notes-v1
+output_dir: data/processed/clinical-notes-v1
+task: clinical_extraction
+seed: 42
+
+sources:
+  - type: synthetic
+    generator: clinical_notes
+    num_examples: 3000
+    params:
+      difficulty_mix: {easy: 0.3, medium: 0.4, hard: 0.3}
+      pii_rate: 0.25
+  # Bring your own data in any of these shapes (all are normalised to chat "messages"):
+  # - type: jsonl
+  #   path: data/raw/annotated_notes.jsonl
+  #   format: messages            # messages | alpaca | prompt_completion | sharegpt
+  # - type: csv
+  #   path: data/raw/notes.csv
+  #   format: prompt_completion
+  #   prompt_column: note
+  #   completion_column: label_json
+  #   system_prompt: "..."         # injected when rows have no system turn
+  # - type: hf
+  #   name: org/dataset
+  #   split: train
+  #   format: alpaca
+
+processing:
+  normalize_unicode: true
+  strip_control_tokens: true
+  scrub_pii: true
+  exact_dedupe: true
+  near_dedupe: true
+  near_dedupe_threshold: 0.9
+  shingle_size: 5
+
+split:
+  train: 0.8
+  validation: 0.1
+  test: 0.1
+  stratify_by: difficulty

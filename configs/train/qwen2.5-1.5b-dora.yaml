@@ -1,0 +1,9 @@
+# Qwen2.5 1.5B Instruct + DoRA (weight-decomposed LoRA). Slower per step than LoRA, often more sample-efficient.
+base: base.yaml
+method: dora
+model:
+  name_or_path: qwen2.5-1.5b-instruct
+training:
+  per_device_batch_size: 8
+  gradient_accumulation_steps: 2
+  learning_rate: 2.0e-4

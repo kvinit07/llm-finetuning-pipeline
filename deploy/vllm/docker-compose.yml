@@ -1,0 +1,35 @@
+# High-throughput production serving with vLLM: one base model, many LoRA adapters (multi-LoRA batching).
+#   BASE_MODEL=Qwen/Qwen2.5-7B-Instruct ADAPTER=runs/families-qlora-qwen2.5-7b-instruct-qlora/adapter \
+#   VLLM_API_KEY=change-me HF_TOKEN=hf_xxx docker compose -f deploy/vllm/docker-compose.yml up
+#
+# Notes
+# - vLLM serves LoRA adapters directly. DoRA and IA3 adapters must be merged first (`llmft merge`) and served as
+#   a plain model: set BASE_MODEL to the merged directory mounted under /models and drop the LoRA flags.
+# - QLoRA adapters can be served on the bf16 base (as below) or on a 4-bit base with `--quantization bitsandbytes`.
+# - Each adapter is addressed by its name in the OpenAI `model` field, e.g. "clinical".
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    ports:
+      - "8000:8000"
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+      - ../../${ADAPTER:?set ADAPTER to an adapter directory}:/adapters/clinical:ro
+    command:
+      - --model=${BASE_MODEL:-Qwen/Qwen2.5-7B-Instruct}
+      - --enable-lora
+      - --lora-modules=clinical=/adapters/clinical
+      - --max-lora-rank=16
+      - --max-loras=4
+      - --max-model-len=4096
+      - --api-key=${VLLM_API_KEY:?set VLLM_API_KEY}
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

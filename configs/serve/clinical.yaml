@@ -1,0 +1,16 @@
+# Multi-adapter serving: one base model in memory, each adapter exposed as its own OpenAI `model` id.
+# All adapters must share the base model and PEFT type (LoRA and DoRA adapters can be mixed).
+base_model: qwen2.5-0.5b-instruct
+adapters:
+  clinical-lora: runs/qwen2.5-0.5b-instruct-lora/adapter
+default_model: clinical-lora
+task: clinical_extraction
+device: auto
+dtype: auto
+load_in_4bit: false        # true to serve QLoRA adapters on the same 4-bit base they were trained on
+max_input_tokens: 4096
+default_max_tokens: 512
+max_tokens_limit: 2048
+api_key_env: LLMFT_API_KEY # when this env var is set, requests need `Authorization: Bearer <key>`
+host: 127.0.0.1
+port: 8000

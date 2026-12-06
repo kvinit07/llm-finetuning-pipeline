@@ -1,0 +1,10 @@
+# Mistral 7B Instruct v0.3 + LoRA on a bf16 base. ~24 GB GPU (A10G/L4 with gradient checkpointing) or 32 GB+
+# Apple Silicon. Compare against mistral-7b-qlora.yaml to quantify the cost of 4-bit quantisation.
+base: base.yaml
+method: lora
+model:
+  name_or_path: mistral-7b-instruct-v0.3
+training:
+  per_device_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-4

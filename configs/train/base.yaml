@@ -1,0 +1,54 @@
+# Shared defaults for every training recipe. Recipes inherit with `base: base.yaml` and override what differs.
+# All paths are relative to the repository root (run `llmft` from there).
+output_root: runs
+seed: 42
+device: auto            # cuda > mps > cpu
+method: lora
+
+model:
+  name_or_path: qwen2.5-0.5b-instruct   # preset key (see `llmft models`), HF repo id or local path
+  family: auto
+  attn_implementation: sdpa
+  dtype: auto           # bf16 on Ampere+/Apple Silicon, fp16 on older GPUs (with AMP), fp32 on CPU
+
+peft:
+  r: 16
+  alpha: 32             # scaling = alpha / r = 2
+  dropout: 0.05
+  target_modules: auto  # all attention + MLP projections for Llama/Qwen/Mistral
+  use_rslora: false
+
+quantization:           # used by method: qlora
+  quant_type: nf4
+  double_quant: true
+  compute_dtype: auto
+
+data:
+  dataset_dir: data/processed/clinical-notes-v1
+  max_seq_length: 1024  # longest example is 2,258 characters (system prompt included); over-long examples are dropped
+  max_eval_samples: 200
+
+training:
+  num_epochs: 2
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4   # effective batch 16
+  learning_rate: 2.0e-4
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 50
+  save_total_limit: 2
+  early_stopping_patience: 3
+  optim: auto           # paged 8-bit AdamW for QLoRA on CUDA, fused AdamW otherwise
+  report_to: []         # e.g. [tensorboard] or [wandb]
+
+eval:
+  task: clinical_extraction
+  split: test
+  batch_size: 8
+  max_new_tokens: 384
+  baselines: [zero_shot, few_shot]
+  few_shot_k: 3

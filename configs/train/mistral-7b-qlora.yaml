@@ -1,0 +1,11 @@
+# Mistral 7B Instruct v0.3 + QLoRA. Single 16-24 GB GPU. Gated model (accept terms on huggingface.co).
+# Note: Mistral's template only renders the system prompt inside the final user turn; llmft detects this and
+# folds the system prompt into the user message so training matches inference.
+base: base.yaml
+method: qlora
+model:
+  name_or_path: mistral-7b-instruct-v0.3
+training:
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4

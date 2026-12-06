@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llmft"
+version = "0.1.0"
+description = "End-to-end fine-tuning pipeline for Llama 3, Qwen and Mistral with LoRA, QLoRA, DoRA and IA3 (Hugging Face PEFT): dataset creation, training, evaluation and deployment."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["llm", "fine-tuning", "lora", "qlora", "peft", "llama", "qwen", "mistral"]
+dependencies = [
+    "torch>=2.4",
+    "transformers>=5.0,<6",
+    "peft>=0.17",
+    "accelerate>=1.0",
+    "safetensors>=0.4",
+    "tokenizers>=0.21",
+    "numpy>=1.26",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+# bitsandbytes provides the 4-bit NF4 kernels used by QLoRA (CUDA, plus CPU/Apple-Silicon backends).
+qlora = ["bitsandbytes>=0.46"]
+serve = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+hub = ["datasets>=3.0"]
+# OpenAI-compatible APIs (Groq, OpenAI, vLLM): teacher data generation and hosted-model baselines.
+remote = ["openai>=1.0"]
+dev = ["pytest>=8.0", "httpx>=0.27", "ruff>=0.6", "openai>=1.0"]
+all = ["llmft[qlora,serve,hub,remote]"]
+
+[project.scripts]
+llmft = "llmft.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["slow: trains tiny models end-to-end (still offline, CPU-friendly)"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+    "ignore:.*Redirects are currently not supported.*",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501", "B008", "RUF001", "RUF002", "RUF003", "SIM105", "SIM108"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["llmft"]

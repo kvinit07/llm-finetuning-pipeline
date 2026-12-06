@@ -1,0 +1,13 @@
+# Llama 3.1 8B Instruct + QLoRA. Fits a single 16-24 GB GPU (A10G, L4, RTX 4090, T4 with fp16 compute).
+# Gated model: accept the license on huggingface.co and `huggingface-cli login` first.
+base: base.yaml
+method: qlora
+model:
+  name_or_path: llama3.1-8b-instruct
+peft:
+  r: 16
+  alpha: 32
+training:
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
