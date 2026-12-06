@@ -1,0 +1,7 @@
+# Headline benchmark: one 7-8B model per family, all with QLoRA, on a single 24 GB GPU.
+# Llama and Mistral are gated: accept their licenses on huggingface.co and `huggingface-cli login` first.
+name: families-qlora
+base_config: configs/train/base.yaml
+models: [llama3.1-8b-instruct, qwen2.5-7b-instruct, mistral-7b-instruct-v0.3]
+methods: [qlora]
+leaderboard: reports/families-qlora.md

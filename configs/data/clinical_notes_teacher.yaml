@@ -1,0 +1,30 @@
+# Template notes + LLM-teacher notes, every teacher note verified against its ground-truth record.
+# The teacher defaults to openai/gpt-oss-20b on Groq. Set GROQ_API_KEY (and optionally GROQ_MODEL) in your shell or
+# in a git-ignored .env file - never in this config. Responses are cached under .llmft_cache/, so rebuilding is free.
+# For an Azure OpenAI deployment instead: --set sources.1.teacher.provider=azure --set sources.1.teacher.model=null
+# (endpoint, deployment and API key or OAuth client credentials come from the environment; see README).
+#   llmft data build --config configs/data/clinical_notes_teacher.yaml
+#   llmft train --config configs/train/qwen2.5-0.5b-lora.yaml --set data.dataset_dir=data/processed/clinical-notes-teacher-v1
+base: clinical_notes.yaml
+name: clinical-notes-teacher-v1
+output_dir: data/processed/clinical-notes-teacher-v1
+
+sources:
+  - type: synthetic
+    generator: clinical_notes
+    num_examples: 2400
+    params:
+      difficulty_mix: {easy: 0.3, medium: 0.4, hard: 0.3}
+      pii_rate: 0.25
+  - type: llm_synthetic
+    generator: clinical_notes          # samples the ground-truth records the teacher writes notes for
+    num_examples: 600
+    params:
+      difficulty_mix: {easy: 0.2, medium: 0.4, hard: 0.4}
+    teacher:
+      provider: groq
+      model: openai/gpt-oss-20b        # or omit to use $GROQ_MODEL
+      temperature: 0.8                 # diversity across notes
+      reasoning_effort: low            # gpt-oss reasoning budget; hidden reasoning counts toward max_tokens
+      max_tokens: 2048
+      concurrency: 2                   # stay within free-tier rate limits; 429s are retried with backoff

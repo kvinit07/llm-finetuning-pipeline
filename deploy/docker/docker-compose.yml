@@ -1,0 +1,16 @@
+# llmft server in a container, serving a merged model produced by `llmft merge`.
+#   RUN=runs/qwen2.5-0.5b-instruct-lora LLMFT_API_KEY=change-me docker compose -f deploy/docker/docker-compose.yml up --build
+services:
+  llmft:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: llmft-serve:latest
+    ports:
+      - "8000:8000"
+    environment:
+      LLMFT_API_KEY: ${LLMFT_API_KEY:?set LLMFT_API_KEY}
+    volumes:
+      - ../../${RUN:?set RUN to a run directory}/merged:/models/merged:ro
+      - ./serve.yaml:/config/serve.yaml:ro
+    restart: unless-stopped

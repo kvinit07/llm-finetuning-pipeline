@@ -1,0 +1,10 @@
+# Offline serving demo on the tiny Qwen model with two adapters from `make smoke` (LoRA + DoRA share one base).
+base_model: models/tiny-qwen
+adapters:
+  tiny-lora: runs/tiny-tiny-qwen-lora/adapter
+  tiny-dora: runs/tiny-tiny-qwen-dora/adapter
+default_model: tiny-lora
+task: clinical_extraction
+default_max_tokens: 64
+host: 127.0.0.1
+port: 8000

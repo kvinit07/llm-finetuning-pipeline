@@ -1,0 +1,10 @@
+# Laptop-scale comparison across families with LoRA (Apple Silicon or any 8-16 GB GPU).
+# Mistral has no small official model, so it appears in families-qlora.yaml instead.
+name: small
+base_config: configs/train/base.yaml
+models: [llama3.2-1b-instruct, qwen2.5-0.5b-instruct, qwen2.5-1.5b-instruct]
+methods: [lora]
+overrides:
+  training.per_device_batch_size: 8
+  training.gradient_accumulation_steps: 2
+leaderboard: reports/small-models.md

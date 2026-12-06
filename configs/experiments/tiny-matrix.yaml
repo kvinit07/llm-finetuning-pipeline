@@ -1,0 +1,9 @@
+# Offline end-to-end check: 3 architectures x 4 PEFT methods on tiny random models (no downloads, ~2-4 min).
+name: tiny
+base_config: configs/train/tiny-smoke.yaml
+models: [models/tiny-llama3, models/tiny-qwen, models/tiny-mistral]
+methods: [lora, qlora, dora, ia3]
+method_overrides:
+  ia3:
+    training.learning_rate: 2.0e-2
+leaderboard: reports/tiny-leaderboard.md

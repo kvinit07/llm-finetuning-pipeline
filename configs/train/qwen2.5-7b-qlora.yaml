@@ -1,0 +1,9 @@
+# Qwen2.5 7B Instruct + QLoRA (Apache-2.0, not gated). Single 16-24 GB GPU.
+base: base.yaml
+method: qlora
+model:
+  name_or_path: qwen2.5-7b-instruct
+training:
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4

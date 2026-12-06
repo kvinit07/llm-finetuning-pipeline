@@ -1,0 +1,9 @@
+# Llama 3.2 1B Instruct + LoRA (bf16). Runs on Apple Silicon (MPS) or any 8 GB GPU. Gated model.
+base: base.yaml
+method: lora
+model:
+  name_or_path: llama3.2-1b-instruct
+training:
+  per_device_batch_size: 8
+  gradient_accumulation_steps: 2
+  learning_rate: 2.0e-4
